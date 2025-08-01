@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - Test Floww</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #4facfe;
+            --warning-color: #ffc107;
+            --danger-color: #ff6b6b;
+            --dark-bg: #0f0f23;
+            --dark-card: #1a1a2e;
+            --dark-text: #ffffff;
+            --dark-text-muted: #a0a0a0;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        body {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .dashboard-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .dashboard-container {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            color: var(--dark-text-muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stats-card.success::before {
+            background: var(--gradient-3);
+        }
+
+        .stats-card.warning::before {
+            background: var(--gradient-2);
+        }
+
+        .stats-card.danger::before {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: var(--dark-text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            float: right;
+            margin-top: -10px;
+        }
+
+        /* Action Cards */
+        .action-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-color);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .action-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .action-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-text);
+        }
+
+        .action-description {
+            color: var(--dark-text-muted);
+            line-height: 1.6;
+        }
+
+        /* Recent Activity */
+        .recent-activity {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: var(--dark-text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            color: var(--dark-text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Form Styling */
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--dark-text);
+            border-radius: 10px;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-color);
+            color: var(--dark-text);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: var(--dark-text-muted);
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-danger {
+            border: 2px solid var(--danger-color);
+            color: var(--danger-color);
+            background: transparent;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-danger:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-container canvas {
+            max-height: 300px;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            .dashboard-container {
+                padding: 1rem;
+            }
+            
+            .stats-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h1 class="brand-title mb-0">
+                            <i class="fas fa-water me-2" style="color:#667eea;"></i>
+                            Test Floww
+                        </h1>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="user-info justify-content-end">
+                            <div class="text-end me-3">
+                                <div class="fw-bold">Welcome back!</div>
+                                <small class="text-muted">{{ company.name if company else 'Administrator' }}</small>
+                            </div>
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle ms-2" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user me-2"></i>Profile
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user-edit me-2"></i>Edit Profile</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-outline-danger ms-2" type="button" onclick="showLogoutModal()">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Welcome Section -->
+                <div class="dashboard-container">
+                    <div class="welcome-section">
+                        <h2 class="welcome-title">Dashboard Overview</h2>
+                        <p class="welcome-subtitle">Manage your testimonials and track customer feedback efficiently</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <i class="fas fa-quote-left stats-icon"></i>
+                                <div class="stats-number">{{ stats.total if stats else 0 }}</div>
+                                <div class="stats-label">Total Testimonials</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card success">
+                                <i class="fas fa-star stats-icon" style="color: var(--success-color);"></i>
+                                <div class="stats-number" style="color: var(--success-color);">{{ stats.average_rating if stats else 0 }}</div>
+                                <div class="stats-label">Average Rating</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card warning">
+                                <i class="fas fa-clock stats-icon" style="color: var(--warning-color);"></i>
+                                <div class="stats-number" style="color: var(--warning-color);">{{ stats.pending if stats else 0 }}</div>
+                                <div class="stats-label">Pending Review</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card danger">
+                                <i class="fas fa-check-circle stats-icon" style="color: var(--danger-color);"></i>
+                                <div class="stats-number" style="color: var(--danger-color);">{{ stats.approved if stats else 0 }}</div>
+                                <div class="stats-label">Approved</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Chart -->
+                    {% if stats %}
+                    <div class="chart-container">
+                        <h3 class="section-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Testimonial Analytics
+                        </h3>
+                        <canvas id="analyticsChart" width="400" height="200"></canvas>
+                    </div>
+                    {% endif %}
+
+                    <!-- Quick Actions -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h3 class="section-title">
+                                <i class="fas fa-bolt"></i>
+                                Quick Actions
+                            </h3>
+                        </div>
+                        <div class="col-md-12 mb-4">
+                            <div class="card p-4 shadow-sm" style="background: var(--dark-card); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <h5 class="mb-3" style="color: var(--dark-text);"><i class="fas fa-plus me-2"></i>Add Text Testimonial</h5>
+                                <form id="textTestimonialForm" method="post" action="/company/testimonial" enctype="multipart/form-data">
+                                    <input type="hidden" name="type" value="text">
+                                    <div class="mb-3">
+                                        <label for="testimonialText" class="form-label" style="color: var(--dark-text);">Text Testimonial</label>
+                                        <textarea class="form-control" id="testimonialText" name="text" rows="3" placeholder="Write your testimonial..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Submit Text Testimonial</button>
+                                </form>
+                                <hr style="border-color: rgba(255, 255, 255, 0.1);"/>
+                                <h5 class="mb-3 mt-4" style="color: var(--dark-text);"><i class="fas fa-video me-2"></i>Add Video Testimonial</h5>
+                                <form id="videoTestimonialForm" method="post" action="/company/testimonial" enctype="multipart/form-data">
+                                    <input type="hidden" name="type" value="video">
+                                    <div class="mb-3">
+                                        <label for="testimonialVideo" class="form-label" style="color: var(--dark-text);">Upload Video (MP4)</label>
+                                        <input type="file" class="form-control mb-2" id="testimonialVideo" name="video" accept="video/mp4">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="testimonialVideoUrl" class="form-label" style="color: var(--dark-text);">Or paste YouTube video URL</label>
+                                        <input type="url" class="form-control" id="testimonialVideoUrl" name="video_url" placeholder="YouTube video URL">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Submit Video Testimonial</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/company/testimonials" class="action-card">
+                                <div class="text-center">
+                                    <i class="fas fa-eye action-icon"></i>
+                                    <h4 class="action-title">View Testimonials</h4>
+                                    <p class="action-description">Browse and manage all your customer testimonials</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="#" class="action-card">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-bar action-icon"></i>
+                                    <h4 class="action-title">Analytics</h4>
+                                    <p class="action-description">View detailed statistics and insights</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="#" class="action-card">
+                                <div class="text-center">
+                                    <i class="fas fa-cog action-icon"></i>
+                                    <h4 class="action-title">Settings</h4>
+                                    <p class="action-description">Configure your account and preferences</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity and About Section -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="recent-activity">
+                                <h3 class="section-title">
+                                    <i class="fas fa-history"></i>
+                                    Recent Activity
+                                </h3>
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">New testimonial from Sarah Johnson</div>
+                                        <div class="activity-time">2 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Approved testimonial from Mike Chen</div>
+                                        <div class="activity-time">4 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">5-star rating received</div>
+                                        <div class="activity-time">1 day ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Analytics updated</div>
+                                        <div class="activity-time">2 days ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="recent-activity">
+                                <h3 class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    About
+                                </h3>
+                                <p class="mb-3" style="color: var(--dark-text-muted);">Test Floww helps you collect, manage, and showcase customer feedback effectively.</p>
+                                <div class="mb-3">
+                                    <strong style="color: var(--dark-text);">Key Features:</strong>
+                                    <ul class="list-unstyled mt-2" style="color: var(--dark-text-muted);">
+                                        <li><i class="fas fa-check text-success me-2"></i>Real-time analytics</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Approval workflow</li>
+                                        <li><i class="fas fa-check text-success me-2"></i>Customer insights</li>
+                                    </ul>
+                                </div>
+                                <div class="text-center">
+                                    <a href="#" class="btn btn-primary">
+                                        <i class="fas fa-question-circle me-2"></i>Learn More
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: var(--dark-card); border: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h5 class="modal-title" id="logoutModalLabel" style="color: var(--dark-text);">Confirm Logout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="color: var(--dark-text-muted);">
+                    Are you sure you want to logout?
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="/logout" class="btn btn-danger">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showLogoutModal() {
+            var modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            modal.show();
+        }
+
+        // Analytics Chart
+        {% if stats %}
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+        const analyticsChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'Approved', 'Rejected'],
+                datasets: [{
+                    data: [{{ stats.pending }}, {{ stats.approved }}, {{ stats.rejected }}],
+                    backgroundColor: [
+                        '#ffc107',
+                        '#4facfe',
+                        '#ff6b6b'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>
